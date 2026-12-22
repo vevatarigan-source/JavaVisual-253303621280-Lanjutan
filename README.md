@@ -1,95 +1,210 @@
-# Character Manager FX v0.7 — Kelompok 8
+# TP19 — Character Manager v0.8 Sprint-8
+## Event Handling, Filtering, dan Mini-Challenge
 
-Migrasi Character Manager dari Swing (v0.6) ke JavaFX + FXML (v0.7).
-Mata Kuliah Java Visual (SIH-6406) · UNPRI Prodi Sistem Informasi.
+---
 
-## Anggota dan Peran
-| Nama | NIM | Peran | Username GitHub | Branch |
-|------|-----|-------|-----------------|--------|
-| Veva Tarigan | 253303621280 | Model Manager      | vevatarigan-source | feature/model |
-| Abil Febrian Panggabean | 253303621266 | View Manager       | abilgaming01811-oss | feature/view |
-| Natanael Lata Saro Agassi Zebua | 253303621260 | Controller Manager | natanaelzebua | feature/controller |
+ Deskripsi Project
 
-## Teknologi
-Java 17 · JavaFX 21 · Maven · Scene Builder · VS Code
+Character Manager v0.8 merupakan pengembangan aplikasi Character Manager berbasis JavaFX. Pada versi ini, aplikasi dikembangkan dengan menerapkan berbagai jenis event handling agar interaksi pengguna dapat berjalan dengan baik.
 
-## Cara Menjalankan
-    git clone https://github.com/natanaelzebua/character-manager-fx-kelompok-8.git
-    cd character-manager-fx-kelompok-8
-    mvn javafx:run
+Pengembangan berfokus pada penggunaan `ActionEvent`, `MouseEvent`, `KeyEvent`, dan `ChangeListener`.
 
-## Struktur Project
+Fitur yang dikembangkan meliputi:
+
+1. Counter jumlah karakter pada kolom nama.
+2. Validasi nama secara langsung.
+3. Hover dan pemilihan kartu karakter.
+4. Pembatalan pemilihan kartu.
+5. Shortcut keyboard menggunakan tombol ESC.
+6. Filter karakter berdasarkan role.
+7. Menampilkan jumlah karakter yang sesuai filter.
+8. Klik ganda untuk menyalin nama karakter.
+9. Menghapus karakter yang dipilih.
+10. Perilaku tambahan hasil pengembangan sendiri.
+
+## 2. Struktur Project
+
 ```text
-character-manager-fx-kelompok-8/
-├── Screenshot/
-│   ├── 01-kosong.png
-│   ├── 02-data.png
-│   ├── 03-error.png
-│   └── 04-scene-builder.png
+CharacterManagerFX/
+│
 ├── src/
-│   ├── main/
-│   │   ├── java/com/unpri/charactermanager/
-│   │   │   ├── model/
-│   │   │   │   ├── Character.java
-│   │   │   │   ├── CharacterManager.java
-│   │   │   │   └── CharacterType.java
-│   │   │   ├── view/
-│   │   │   │   └── CharacterController.java
-│   │   │   └── CharacterManagerApp.java
-│   │   └── resources/com/unpri/charactermanager/view/
-│   │       └── CharacterView.fxml
-│   └── test/
-│       └── java/com/unpri/charactermanager/
-│           └── ModelCheck.java
-├── target/
-├── .gitignore
-├── CONTRACT.md
+│   └── main/
+│       ├── java/
+│       │   └── com/unpri/charactermanager/
+│       │       │
+│       │       ├── Main.java
+│       │       │
+│       │       ├── model/
+│       │       │   ├── Character.java
+│       │       │   ├── CharacterType.java
+│       │       │   └── CharacterManager.java
+│       │       │
+│       │       └── view/
+│       │           └── CharacterController.java
+│       │
+│       └── resources/
+│           └── com/unpri/charactermanager/
+│               └── view/
+│                   └── CharacterView.fxml
+│
+├── screenshots/
+│   ├── counter-aktif.png
+│   ├── kartu-hover.png
+│   ├── kartu-terpilih.png
+│   └── filter-aktif.png
+│
 ├── pom.xml
 └── README.md
 ```
 
-## Alur MVC (tombol Simpan)
-View (klik Simpan) -> Controller.handleSave() -> Model.addCharacter()
--> Controller.refreshList() -> View (kartu dan bar status diperbarui)
+### Counter Nama dan Validasi
+
+Pada kolom nama (`nameField`) diterapkan `ChangeListener` pada `textProperty()`.
+
+Fungsinya:
+- Menampilkan jumlah karakter dalam format `n/20`.
+- Memperbarui counter ketika pengguna mengetik.
+- Menonaktifkan tombol Simpan ketika nama kosong.
+- Menghapus pesan error ketika pengguna mulai memperbaiki input.
+- Membantu pengguna mengetahui batas maksimal nama.
+
+Method yang berkaitan:
+- `resetForm()`
+- `handleSave()`
+- `handleNameKey()`
+
+### Hover dan Pemilihan Kartu
+
+Setiap kartu karakter memiliki tiga event mouse:
+
+- `setOnMouseEntered`: memberikan efek ketika mouse berada di atas kartu.
+- `setOnMouseExited`: mengembalikan tampilan kartu setelah mouse keluar.
+- `setOnMouseClicked`: menangani pemilihan dan pembatalan pemilihan kartu.
+
+Hover tidak boleh mengubah warna kartu yang sedang dipilih.
+
+### 3.4 Filter Role
+
+Filter digunakan untuk menampilkan karakter berdasarkan jenis role.
+
+Pencarian karakter menggunakan method `findByType()` dari `CharacterManager`.
+
+Controller bertugas menerima pilihan filter dan menampilkan hasilnya, sedangkan proses pencarian tetap menjadi tanggung jawab Model.
+
+Header menampilkan jumlah karakter yang ditemukan dibandingkan jumlah keseluruhan, dengan format:
+
+`n dari total`
+
+### Klik Ganda pada Kartu
+
+Ketika pengguna melakukan klik ganda pada kartu karakter:
+- Nama karakter disalin ke `nameField`.
+- Fokus dipindahkan ke kolom nama.
+- Pemilihan kartu tetap berjalan dengan benar.
+
+### Tombol Hapus
+
+Tombol Hapus hanya aktif ketika terdapat kartu yang dipilih.
+
+Ketika tombol ditekan:
+1. Controller mendapatkan nama karakter yang dipilih.
+2. Controller memanggil `removeCharacter(String)` dari Model.
+3. Model melakukan penghapusan karakter.
+4. Tampilan diperbarui sesuai data terbaru.
+
+Controller tidak menghapus data secara langsung dari list.
+
+### Perilaku Tambahan
+
+**Nama perilaku:** [Isi dengan fitur tambahan buatan sendiri]
+
+**Deskripsi:**
+
+[Contoh: Ketika pengguna memilih kartu karakter, aplikasi menampilkan informasi role dan level karakter pada bagian status.]
+
+**Event yang digunakan:** [Isi jenis event]
+
+**Node yang terlibat:** [Isi nama komponen]
+
+**Method:** [Isi nama method]
+
+**Pembagian tanggung jawab:**
+- View: Menyediakan komponen tampilan.
+- Controller: Menangani event dan mengatur interaksi.
+- Model: Menyediakan serta mengelola data karakter.
+
+---
 
 ## Screenshot
-![Aplikasi kosong](Screenshot/01-kosong.png)
-![Aplikasi berisi data](Screenshot/02-data.png)
-![Pesan error validasi](Screenshot/03-error.png)
-![Scene Builder](Screenshot/04-scene-builder.png)
 
-## Bukti Model Bersih
-Perintah: grep -rn "javafx\|javax.swing" src/main/java/com/unpri/charactermanager/model
-Hasil: (kosong)
+Counter Nama Aktif
+![alt text](<Counter Nama Aktif.png>)
 
-## Tabel Uji
-| No | Input | Hasil diharapkan | Hasil nyata | Lapisan yang menangkap |
-|----|-------|------------------|-------------|------------------------|
-| 1  | Nama kosong (`"   "`) | Pesan `"Nama wajib diisi"` | Sesuai harapan | Controller |
-| 2  | Level 0 | Pesan level tidak valid (`"Level harus 1-99"`) | Sesuai harapan | Model |
-| 3  | Level 100 (di atas batas maksimal) | Pesan level tidak valid (`"Level harus 1-99"`) | Sesuai harapan | Model |
-| 4  | Level bukan angka (`"abc"`) | Pesan `"Level harus berupa angka"` | Sesuai harapan | Controller |
-| 5  | Nama kurang dari 3 karakter (`"Al"`) | Pesan `"Nama harus 3-20 karakter"` | Sesuai harapan | Controller |
-| 6  | Nama mengandung angka/simbol (`"Arjuna123"`) | Pesan `"Nama hanya huruf dan spasi"` | Sesuai harapan | Controller |
-| 7  | Nama duplikat beda huruf kapital (`"arjuna"`) | Pesan `"Nama sudah dipakai"` | Sesuai harapan | Controller & Model |
-| 8  | Role `MAGE` dengan Level 65 (> 60) | Pesan `"Level MAGE maksimal 60"` | Sesuai harapan | Model |
-| 9  | Input valid (`"Gatotkaca"`, `WARRIOR`, Level `10`) | Karakter tersimpan, kartu tampil (`HP:200 \| ATK:60`), pesan `"Tersimpan: Gatotkaca"` | Sesuai harapan | Controller & Model |
-| 10 | Centang filter `"Tampilkan hanya MAGE"` & klik tombol **Reset** | Daftar kartu hanya menampilkan `MAGE` dan form kembali kosong tanpa pesan error | Sesuai harapan | Controller |
+Kartu dalam Kondisi Hover
+![alt text](<Kartu dalam Kondisi Hover.png>)
 
-## Kolaborasi Git
-- Merge strategy: Merge commit
-- Pull Request yang sudah merged:
-  - PR #1 feat(model): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/2
-  - PR #2 feat(view): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/3
-  - PR #3 feat(controller): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/4
+Kartu Terpilih dan Status Detail
+![alt text](<Kartu Terpilih dan Detail Status.png>)
 
-## Pembagian Kerja (jika kelompok 2 orang, tulis perangkapan peran)
-Kelompok 8 beranggotakan 3 orang sehingga tidak ada perangkapan peran. Setiap anggota mengerjakan bagiannya secara terpisah sesuai arsitektur MVC:
-- **Veva Tarigan (Model Manager — `feature/model`):** Menyalin dan menjaga keutuhan logika inti pada `Character.java`, `CharacterType.java`, dan `CharacterManager.java` dari versi v0.6 tanpa ketergantungan GUI.
-- **Abil Febrian Panggabean (View Manager — `feature/view`):** Merancang antarmuka `CharacterView.fxml` menggunakan Scene Builder sesuai `CONTRACT.md` serta mendokumentasikan screenshot aplikasi.
-- **Natanael Lata Saro Agassi Zebua (Controller Manager — `feature/controller`):** Mengonfigurasi `pom.xml`, membuat kelas utama `CharacterManagerApp.java`, serta mengimplementasikan validasi input dan penghubung event pada `CharacterController.java`.
+Filter Aktif
+![alt text](<Filter Role Aktif (n dari total).png>)
 
-## Analisis Individu (Google Docs, Bagian E di AP22)
-- Veva Tarigan: https://docs.google.com/document/d/13nFcGrRQUrnZZjJRaP97O-upmGwECqh5/edit?usp=drivesdk&ouid=110964891486795678196&rtpof=true&sd=true
-- Abil Febrian Panggabean: https://docs.google.com/document/d/1JdWUNX3-Ro1jO7LlnJvMiJJ1_WYJhwrd/edit?usp=drivesdk&ouid=106891133427968908010&rtpof=true&sd=true
-- Natanael Lata Saro Agassi Zebua: https://docs.google.com/document/d/1x27iC1e1NhenS_b1O3FV8P4g6V31qK0L/edit?usp=drive_link&ouid=114985403171917953493&rtpof=true&sd=true
+---
+
+## Peta Handler Aplikasi
+
+Tabel berikut menjelaskan hubungan antara event, node, cara registrasi, dan method yang digunakan.
+
+| No. | Event | Node | Cara Mendaftar | Method |
+|---|---|---|---|---|
+| 1 | ActionEvent | saveButton | FXML / setOnAction | handleSave() |
+| 2 | KeyEvent | nameField | FXML onKeyPressed | handleNameKey() |
+| 3 | ChangeListener | nameField | textProperty().addListener() | Listener counter |
+| 4 | MouseEvent | Kartu karakter | setOnMouseEntered | Handler hover |
+| 5 | MouseEvent | Kartu karakter | setOnMouseExited | Handler hover keluar |
+| 6 | MouseEvent | Kartu karakter | setOnMouseClicked | Handler pemilihan |
+| 7 | ActionEvent | filterCombo | FXML / setOnAction | handleFilter() |
+| 8 | MouseEvent | Kartu karakter | setOnMouseClicked | Handler klik ganda |
+| 9 | ActionEvent | deleteButton | FXML / setOnAction | Handler hapus |
+
+
+
+---
+
+## Pembagian Tanggung Jawab
+
+### View / FXML
+Bertanggung jawab menyediakan komponen antarmuka, seperti:
+- TextField.
+- Button.
+- ComboBox.
+- Label.
+- Kartu karakter.
+
+### Controller
+Bertanggung jawab menangani interaksi pengguna, seperti:
+- Menerima event.
+- Mengatur perubahan tampilan.
+- Menangani pemilihan karakter.
+- Menghubungkan interaksi dengan Model.
+
+Controller tidak bertanggung jawab menyimpan aturan bisnis atau memanipulasi list data secara langsung.
+
+### Model
+Bertanggung jawab mengelola data dan aturan bisnis, seperti:
+- Menambahkan karakter.
+- Mencari karakter berdasarkan nama.
+- Mencari karakter berdasarkan role menggunakan `findByType()`.
+- Menghapus karakter menggunakan `removeCharacter(String)`.
+- Menyediakan daftar karakter.
+
+---
+**Nama:** Veva Tarigan 
+**NIM:** 253303621280 
+**Program Studi:** Sistem Informasi  
+**Link Google Docs:**
+
+[MASUKKAN LINK GOOGLE DOCS DI SINI]
+
+---
+
