@@ -204,7 +204,7 @@ Bertanggung jawab mengelola data dan aturan bisnis, seperti:
 **Program Studi:** Sistem Informasi  
 **Link Google Docs:**
 
-[MASUKKAN LINK GOOGLE DOCS DI SINI]
+[https://docs.google.com/document/d/1vEU7O_ezIjTyCaH156-45kIuJxeDPzRIZs1wQY7SjM0/edit?usp=drive_link]
 
 ---
 
